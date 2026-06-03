@@ -61,7 +61,7 @@ X-PUBLISHED-TTL:PT15M
 `;
 
 const res = await fetch(
-  `https://tracker.gamesdonequick.com/tracker/api/v2/events/${scheduleID}/runs/`
+  `https://tracker.gamesdonequick.com/tracker/api/v2/events/${scheduleID}/runs/`,
 );
 if (!res.ok) {
   throw new Error(`${res.status} ${res.statusText}`);
@@ -72,6 +72,7 @@ for (const {
   starttime,
   endtime,
   id,
+  name,
   display_name,
   runners,
   run_time,
@@ -83,6 +84,7 @@ for (const {
 } of body.results) {
   const start = new Date(starttime);
   const end = new Date(endtime);
+  const runName = display_name || name;
   const runnerNames = runners.map(({ name }) => name).join(", ");
   const hostNames = hosts.map(({ name }) => name).join(", ");
   const location =
@@ -94,7 +96,7 @@ DTSTART:${formatDate(start)}
 DTEND:${formatDate(end)}
 DTSTAMP:${formatDate(now)}
 UID:${id}
-SUMMARY:${display_name} - ${category}
+SUMMARY:${runName} - ${category}
 DESCRIPTION:Runners: ${runnerNames}\\nRun Time: ${run_time}\\nCategory: ${category}\\nConsole: ${console}\\nHosts: ${hostNames}\\nSetup Time: ${setup_time}\\n${location}
 CLASS:PUBLIC
 END:VEVENT
